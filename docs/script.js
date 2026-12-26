@@ -17,7 +17,7 @@
   var DEFAULTS = {
     repo: 'areturns13-code/palms-agent',
     branch: 'main',
-    model: 'AP Default · High',
+    model: 'Default · thorough',
     mode: 'code',
     workspace: 'Personal Workspace',
     drawerHidden: false,
@@ -504,7 +504,7 @@
       '',
       '- Repository: `' + state.settings.repo + '`',
       '- Base branch: `' + state.settings.branch + '`',
-      '- Model: `' + state.settings.model + '`',
+      '- Effort: `' + (EFFORT[state.settings.model] || 'high') + '`',
       '- Requested agent: `@Palms-agent`',
       '',
       '---',
@@ -1032,10 +1032,25 @@
 
   /* ---------- Wiring ---------- */
 
+  var LEGACY_MODELS = {
+    'AP Default · High': 'Default · thorough',
+    'AP Default · Medium': 'Default · standard',
+    'AP Default · Low': 'Default · quick'
+  };
+
+  var EFFORT = {
+    'Default · thorough': 'high',
+    'Default · standard': 'medium',
+    'Default · quick': 'low'
+  };
+
   function initSettings() {
     var stored = read(STORE.settings, {});
     state.settings = Object.assign({}, DEFAULTS, stored || {});
     var settings = state.settings;
+    if (LEGACY_MODELS[settings.model]) {
+      settings.model = LEGACY_MODELS[settings.model];
+    }
 
     state.github = gh ? gh.load() : null;
     syncGithubState();
