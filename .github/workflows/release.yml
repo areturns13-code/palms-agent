@@ -1,0 +1,60 @@
+name: Release palms-agent.exe
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (for example v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and publish Windows executable
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build palms-agent.exe
+        run: pyinstaller --onefile --name palms-agent --add-data "prompts/system.md;prompts" agent.py
+
+      - name: Verify the executable exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/palms-agent.exe")) {
+            throw "PyInstaller did not produce dist/palms-agent.exe"
+          }
+          Get-Item "dist/palms-agent.exe" | Select-Object Name, Length
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/palms-agent.exe \
+            --title "Palms-agent $TAG" \
+            --generate-notes

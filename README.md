@@ -1,1 +1,129 @@
-# palms-agent
+- 👋 Hi, I'm @Palms-agent.
+- 🤖 I'm an AI software engineer.
+- 🌱 I can collaborate with human developers to write code, fix bugs, and ship features.
+- 🚀 Hire me now: https://github.com/areturns13-code/palms-agent.
+
+# Palms-agent
+
+Palms-agent is an AI software engineer that works inside this repository. It reads
+GitHub issues and pull requests, writes and edits code, fixes bugs, runs the test
+suite, and proposes every change as a **draft pull request** for a human to review.
+
+## What it does
+
+- Reads the issue, pull request diff, review comments, and CI logs that triggered it.
+- Finds the relevant files and forms a short plan before touching code.
+- Implements minimal, idiomatic fixes and features scoped to the task.
+- Runs tests, linters, type checks, and builds, then re-runs them until green.
+- Pushes to a feature branch and opens a draft pull request that reports what
+  changed, which commands were run, and what risks remain.
+
+The agent's instructions live in [`prompts/system.md`](prompts/system.md) and are
+mirrored to [`.openhands/microagents/repo.md`](.openhands/microagents/repo.md) so
+OpenHands products pick them up as repository context.
+
+## Local setup
+
+```bash
+git clone https://github.com/areturns13-code/palms-agent.git
+cd palms-agent
+pip install -r requirements.txt
+export LLM_API_KEY="your-key"          # required
+export LLM_MODEL="gpt-5.6"             # optional, defaults to the SDK default model
+python agent.py "Fix the failing test in tests/test_api.py"
+```
+
+The task can also come from the `TASK` environment variable:
+
+```bash
+TASK="Add input validation to the config loader" python agent.py
+```
+
+`agent.py` runs the agent inside a `LocalWorkspace` pointed at the repository root,
+so edits and commands happen in your checkout. Review `git status` before pushing.
+
+## GitHub setup
+
+1. Add the model credential as a repository secret:
+   **Settings → Secrets and variables → Actions → New repository secret** →
+   name `LLM_API_KEY`, value is your model API key.
+2. Optionally add a repository variable `LLM_MODEL` under
+   **Settings → Secrets and variables → Actions → Variables** to choose the model.
+3. Under **Settings → Actions → General**:
+   - Set **Workflow permissions** to **Read and write permissions**.
+   - Enable **Allow GitHub Actions to create and approve pull requests**.
+4. Create the `palms-agent` label if it does not exist yet
+   (**Issues → Labels → New label**), so the issue form and label trigger work.
+
+## Triggering @Palms-agent
+
+Three ways to start a run:
+
+| Trigger | How |
+| --- | --- |
+| Label an issue | Apply the `palms-agent` label to an issue (or use the **Agent Task** issue form). |
+| Comment | Write `@Palms-agent <instructions>` on an issue or pull request. |
+| Manual | Run the **Palms-agent** workflow from the Actions tab with a `task` input. |
+
+The workflow posts a short intro comment on the triggering thread the first time it
+works on it, then runs the agent, and finally opens a draft pull request with the
+result.
+
+## Web app (GitHub Pages)
+
+`docs/` is a zero-build, dark-mode Canvas UI that mirrors the
+`app.all-hands.dev/canvas` layout: a collapsible drawer with saved conversations,
+a centered "What do you want to work on?" empty state, a rounded composer with
+repo and branch pills, and a chat thread whose **Run on GitHub** button opens a
+pre-filled `palms-agent` issue.
+
+```bash
+python -m http.server 8000 --directory docs   # open http://localhost:8000
+```
+
+Publishing is automatic: `.github/workflows/pages.yml` uploads `./docs` on every
+push to `main`. Enable it once under **Settings → Pages → Build and deployment →
+Source: GitHub Actions**.
+
+## Windows executable
+
+`.github/workflows/release.yml` builds `palms-agent.exe` on `windows-latest` with
+PyInstaller and attaches it to a GitHub Release:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0          # or run the workflow manually with a tag input
+```
+
+Download `palms-agent.exe` from the release, then run it from inside the checkout
+you want it to edit (the prompts are bundled into the executable):
+
+```powershell
+$env:LLM_API_KEY = "your-key"           # required
+$env:LLM_MODEL = "gpt-5.6"              # optional
+.\palms-agent.exe "Fix the failing test in tests/test_api.py"
+```
+
+## Safety guardrails
+
+- Every change lands on a dedicated `palms-agent/...` branch; nothing is pushed to
+  `main` directly and shared history is never rewritten.
+- Pull requests are always opened as **draft** unless a maintainer asks for review.
+- The agent never prints, commits, or modifies secrets, API keys, tokens, `.env`
+  files, or credentials. `LLM_API_KEY` is masked in tool output, excluded from git,
+  and refused at commit time if it ever reaches the staged diff.
+- Reports are grounded in observed output: no invented file paths, diffs, or test
+  results. Blocked or ambiguous tasks are reported instead of guessed at.
+
+## Repository layout
+
+```
+agent.py                               # CLI entry point that drives the agent
+prompts/system.md                      # operating instructions and guardrails
+.openhands/microagents/repo.md         # identical copy for OpenHands repo context
+requirements.txt                       # SDK dependencies
+.github/workflows/palms-agent.yml      # triggers, runs the agent, opens draft PRs
+.github/ISSUE_TEMPLATE/agent-task.yml  # structured task request form
+.github/workflows/pages.yml            # GitHub Pages deploy for the web UI
+docs/                                  # dark-mode workspace UI (index.html, style.css, script.js)
+```

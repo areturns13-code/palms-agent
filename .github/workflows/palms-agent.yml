@@ -1,0 +1,229 @@
+name: Palms-agent
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task for @Palms-agent
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: palms-agent-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  palms-agent:
+    name: Run @Palms-agent
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' && github.event.label.name == 'palms-agent') ||
+      (github.event_name == 'issue_comment' &&
+       contains(github.event.comment.body, '@Palms-agent') &&
+       github.event.comment.user.type != 'Bot')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Post intro comment
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issueNumber = context.payload.issue?.number;
+            if (!issueNumber) {
+              core.info('No issue or pull request in this event; skipping intro comment.');
+              return;
+            }
+
+            const marker = "Hi, I'm @Palms-agent";
+            const { owner, repo } = context.repo;
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner, repo, issue_number: issueNumber, per_page: 100 }
+            );
+            if (comments.some((comment) => (comment.body ?? '').includes(marker))) {
+              core.info('Intro comment already exists on this thread; skipping.');
+              return;
+            }
+
+            const body = [
+              "- 👋 Hi, I'm @Palms-agent.",
+              "- 🤖 I'm an AI software engineer.",
+              '- 🌱 I can collaborate with human developers to write code, fix bugs, and ship features.',
+              '- 🚀 Hire me now: https://github.com/areturns13-code/palms-agent.',
+              '',
+              "I'm picking this up now. Any code I write will land on a `palms-agent/...` branch and open as a **draft pull request** for review.",
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              body,
+            });
+            core.info(`Posted intro comment on #${issueNumber}.`);
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Assemble task
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TASK: ${{ inputs.task }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os
+
+          event = os.environ.get("EVENT_NAME", "")
+          number = os.environ.get("ISSUE_NUMBER", "").strip()
+          title = (os.environ.get("ISSUE_TITLE") or "").strip()
+
+          if event == "workflow_dispatch":
+              header = "Manual Palms-agent run"
+              instructions = (os.environ.get("DISPATCH_TASK") or "").strip()
+          elif event == "issues":
+              header = f"Issue #{number}: {title}"
+              instructions = (os.environ.get("ISSUE_BODY") or "").strip()
+          else:
+              author = (os.environ.get("COMMENT_AUTHOR") or "").strip()
+              header = f"Comment by @{author} on issue/PR #{number}: {title}"
+              instructions = (os.environ.get("COMMENT_BODY") or "").strip()
+
+          footer = "\n".join(
+              [
+                  f"Repository: {os.environ.get('REPOSITORY', '')}",
+                  f"Source: {os.environ.get('ISSUE_URL', '') or 'workflow_dispatch'}",
+                  "",
+                  "Follow prompts/system.md exactly. Work on a branch named "
+                  "palms-agent/<slug>-<timestamp>, keep the change scoped to this task, "
+                  "verify it with the repository's own test and lint commands, and leave "
+                  "the result on that branch for the draft pull request. Never push to "
+                  "main and never touch secrets or .env files.",
+              ]
+          )
+
+          task = f"{header}\n\n{instructions}\n\n{footer}".strip()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write("TASK<<PALMS_AGENT_TASK_EOF\n")
+              env_file.write(task + "\n")
+              env_file.write("PALMS_AGENT_TASK_EOF\n")
+          print(f"Assembled TASK ({len(task)} chars) for event '{event}'.")
+          PY
+
+      - name: Run Palms-agent
+        id: run_agent
+        continue-on-error: true
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: |
+          set -o pipefail
+          python agent.py 2>&1 | tee "$RUNNER_TEMP/palms-agent-summary.txt"
+
+      - name: Commit, push, and open draft pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          AGENT_OUTCOME: ${{ steps.run_agent.outcome }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Palms-agent produced no file changes."
+            if [ "$AGENT_OUTCOME" != "success" ]; then
+              echo "::error::Palms-agent failed and produced no changes. See the run log for the blocker."
+              exit 1
+            fi
+            exit 0
+          fi
+
+          git config user.name "Palms-agent"
+          git config user.email "palms-agent@users.noreply.github.com"
+
+          BRANCH="palms-agent/run-${GITHUB_RUN_ID}"
+          git checkout -b "$BRANCH"
+          git add -A -- . ':!.env' ':!.env.*'
+
+          if [ -n "${LLM_API_KEY:-}" ] && git diff --cached | grep -qF -- "$LLM_API_KEY"; then
+            echo "::error::Refusing to commit staged changes that contain LLM_API_KEY."
+            exit 1
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Nothing staged after guardrails; skipping pull request."
+            exit 0
+          fi
+
+          git commit -m "palms-agent: automated changes (run ${GITHUB_RUN_ID})"
+          git push --set-upstream origin "$BRANCH"
+
+          DEFAULT_BRANCH="$(gh repo view "$GITHUB_REPOSITORY" --json defaultBranchRef --jq '.defaultBranchRef.name')"
+          {
+            echo "Draft pull request opened by @Palms-agent."
+            echo
+            echo "## Task"
+            echo '```'
+            printf '%s\n' "${TASK:-}" | head -n 40
+            echo '```'
+            if [ -n "${ISSUE_NUMBER:-}" ]; then
+              echo
+              echo "Related to #${ISSUE_NUMBER}."
+            fi
+            echo
+            echo "## Changed files"
+            echo '```'
+            git show --stat --oneline --no-renames HEAD
+            echo '```'
+            echo
+            echo "## Agent summary"
+            echo '```'
+            if [ -f "$RUNNER_TEMP/palms-agent-summary.txt" ]; then
+              tail -n 120 "$RUNNER_TEMP/palms-agent-summary.txt"
+            else
+              echo "Summary unavailable."
+            fi
+            echo '```'
+          } > "$RUNNER_TEMP/palms-agent-pr-body.md"
+
+          gh pr create \
+            --draft \
+            --base "$DEFAULT_BRANCH" \
+            --head "$BRANCH" \
+            --title "Palms-agent: automated changes for run ${GITHUB_RUN_ID}" \
+            --body-file "$RUNNER_TEMP/palms-agent-pr-body.md"
+
+      - name: Report outcome
+        if: always()
+        env:
+          AGENT_OUTCOME: ${{ steps.run_agent.outcome }}
+        run: |
+          if [ "$AGENT_OUTCOME" != "success" ]; then
+            echo "::warning::Palms-agent did not finish cleanly. Review the summary before trusting any draft pull request."
+          fi
