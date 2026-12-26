@@ -1,0 +1,3 @@
+# Linguist's documentation.yml excludes root-level examples/ and docs/ from
+# language statistics. The examples are tested code, so count them.
+examples/** -linguist-documentation
