@@ -87,6 +87,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Verify the SDK wiring
+        env:
+          OPENHANDS_SUPPRESS_BANNER: '1'
+        run: |
+          python agent.py --self-check
+          python -m unittest discover -s tests -t . -q
+
       - name: Assemble task
         env:
           EVENT_NAME: ${{ github.event_name }}

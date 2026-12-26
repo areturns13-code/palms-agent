@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create the Palms-agent GitHub App</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>" />
+    <style>
+      :root {
+        --bg: #0b0b0d;
+        --surface: #121216;
+        --surface-2: #17171c;
+        --hairline: #26262d;
+        --text: #f4f4f6;
+        --muted: #a1a1ab;
+        --dim: #77777f;
+        --accent: #a8aff5;
+        --green: #7ee787;
+        --red: #ff9d9d;
+        --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+        --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Color Emoji", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 40px 20px 80px;
+      }
+
+      header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+
+      h1 { font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+
+      h2 { font-size: 17px; margin: 0 0 10px; }
+
+      p { margin: 0 0 14px; color: var(--muted); }
+
+      a { color: var(--accent); }
+
+      .back {
+        font-size: 13px;
+        color: var(--muted);
+        text-decoration: none;
+        border: 1px solid var(--hairline);
+        border-radius: 999px;
+        padding: 7px 14px;
+        white-space: nowrap;
+      }
+
+      .back:hover { color: var(--text); border-color: #3a3a44; }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+
+      ol { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
+
+      li { margin-bottom: 8px; }
+
+      code {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        background: var(--surface-2);
+        border: 1px solid var(--hairline);
+        border-radius: 6px;
+        padding: 1px 6px;
+      }
+
+      label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+      input[type="url"],
+      input[type="text"] {
+        width: 100%;
+        background: var(--surface-2);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        padding: 11px 13px;
+      }
+
+      input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+      .hint { font-size: 12.5px; color: var(--dim); margin-top: 8px; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--hairline);
+        border-radius: 11px;
+        background: var(--surface-2);
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 11px 18px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .btn:hover { border-color: #3a3a44; }
+
+      .btn-primary { background: #f4f4f6; color: #0b0b0d; border-color: #f4f4f6; }
+
+      .btn-primary:hover { background: #ffffff; }
+
+      .row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+      .secret {
+        background: var(--surface-2);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        padding: 12px 13px;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 220px;
+        overflow: auto;
+      }
+
+      .secret-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+
+      .pill { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--hairline); color: var(--muted); }
+
+      .pill.ok { color: var(--green); border-color: rgba(126, 231, 135, 0.4); background: rgba(126, 231, 135, 0.08); }
+
+      .pill.warn { color: var(--red); border-color: rgba(255, 157, 157, 0.4); background: rgba(255, 157, 157, 0.08); }
+
+      .warn-box {
+        border: 1px solid rgba(255, 157, 157, 0.35);
+        background: rgba(255, 157, 157, 0.07);
+        border-radius: 12px;
+        padding: 14px 16px;
+        color: #ffc9c9;
+        font-size: 13.5px;
+        margin-bottom: 16px;
+      }
+
+      [hidden] { display: none !important; }
+
+      .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 13.5px; margin-bottom: 14px; }
+      .kv span:nth-child(odd) { color: var(--dim); }
+
+      footer { margin-top: 28px; font-size: 12.5px; color: var(--dim); }
+
+      @media (max-width: 560px) {
+        h1 { font-size: 26px; }
+
+        .secret-head { flex-direction: column; align-items: flex-start; }
+
+        .secret-head .row { width: 100%; }
+
+        .secret-head .btn { flex: 1 1 auto; justify-content: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Create the Palms-agent GitHub App</h1>
+        <a class="back" href="settings.html#integrations">Settings</a>
+      </header>
+
+      <section id="intro">
+        <p>
+          This runs GitHub's App Manifest flow from your browser. GitHub creates the app on your
+          account, then hands back the app id, private key, and webhook secret so you can store
+          them yourself. Nothing is sent to any server other than <code>github.com</code> and
+          <code>api.github.com</code>.
+        </p>
+
+        <div class="card">
+          <h2>What gets created</h2>
+          <ol>
+            <li>An app named <strong>Palms-agent</strong> under your account or organisation.</li>
+            <li>Permissions: <code>actions: write</code> to dispatch runs, read-only
+              <code>contents</code>, <code>issues</code>, <code>pull_requests</code>, <code>metadata</code>.</li>
+            <li>Events: <code>issues</code> and <code>issue_comment</code>.</li>
+          </ol>
+          <label for="hook-url">Webhook URL (optional)</label>
+          <input
+            id="hook-url"
+            type="url"
+            placeholder="https://your-host.example/webhook"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p class="hint">
+            Leave it blank to create the app without an active webhook — you can add the URL later
+            in the app settings, or run <code>github-app/server.py</code>, which serves its own
+            setup page.
+          </p>
+        </div>
+
+        <form id="manifest-form" method="post">
+          <input type="hidden" name="manifest" id="manifest-field" value="" />
+          <button class="btn btn-primary" type="submit" id="create-btn">Create GitHub App</button>
+        </form>
+      </section>
+
+      <section id="result" hidden>
+        <div class="card">
+          <div class="secret-head">
+            <h2 style="margin: 0">App created</h2>
+            <span class="pill ok" id="created-badge">ready</span>
+          </div>
+          <div class="kv">
+            <span>App id</span><span id="app-id">—</span>
+            <span>Slug</span><span id="app-slug">—</span>
+          </div>
+          <div class="row" style="margin-bottom: 16px">
+            <a class="btn btn-primary" id="install-link" href="#" target="_blank" rel="noopener noreferrer">Install on a repository ↗</a>
+            <a class="btn" id="settings-link" href="#" target="_blank" rel="noopener noreferrer">App settings ↗</a>
+          </div>
+          <p class="hint" id="install-hint">
+            Install it on <code>areturns13-code/palms-agent</code>. After installing, the app shows up
+            under the repository's <em>Settings → GitHub Apps</em>.
+          </p>
+        </div>
+
+        <div class="warn-box">
+          These values are shown once and never stored by this page. Download the private key now.
+          Never commit it. If it leaks, generate a new key in the app settings and delete the old one.
+        </div>
+
+        <div class="card">
+          <div class="secret-head">
+            <h2 style="margin: 0">Private key</h2>
+            <span class="row">
+              <button class="btn" type="button" id="copy-key">Copy</button>
+              <button class="btn" type="button" id="download-key">Download .pem</button>
+            </span>
+          </div>
+          <pre class="secret" id="private-key">—</pre>
+        </div>
+
+        <div class="card">
+          <div class="secret-head">
+            <h2 style="margin: 0">Webhook secret</h2>
+            <button class="btn" type="button" id="copy-secret">Copy</button>
+          </div>
+          <pre class="secret" id="webhook-secret">—</pre>
+          <p class="hint">
+            Store these as repository secrets so the bot can sign and dispatch:
+            <code>PALMS_APP_ID</code>, <code>PALMS_APP_PRIVATE_KEY</code>,
+            <code>PALMS_WEBHOOK_SECRET</code>.
+          </p>
+          <div class="row">
+            <a class="btn" id="secrets-link" href="#" target="_blank" rel="noopener noreferrer">Add repository secrets ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="error" hidden>
+        <div class="warn-box" id="error-text"></div>
+        <p class="hint">Reload this page and press Create GitHub App again — the code from GitHub is single use.</p>
+      </section>
+
+      <footer>
+        <a href="index.html">Back to the canvas</a> ·
+        <a href="https://github.com/areturns13-code/palms-agent">Repository</a>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

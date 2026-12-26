@@ -449,6 +449,7 @@
       '<li>Without a token the canvas stays a local preview and links you to a pre-filled issue.</li>' +
       '</ul>' +
       '<div class="settings-links">' +
+      '<a class="btn btn-ghost" href="app.html">Create the GitHub App ↗</a>' +
       '<a class="btn btn-ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a token ↗</a>' +
       '<a class="btn btn-ghost" href="' + REPO_URL + '/actions" target="_blank" rel="noopener noreferrer">Workflow runs ↗</a>' +
       '</div>' +
