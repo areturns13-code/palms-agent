@@ -1,0 +1,69 @@
+name: Agent Task
+description: Describe a task for @Palms-agent to implement, fix, or verify.
+title: "[Palms-agent] "
+labels: ["palms-agent"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the task. @Palms-agent reads this issue, writes the change on a
+        `palms-agent/...` branch, verifies it, and opens a **draft pull request**.
+        The more precise the acceptance criteria, the better the result.
+
+  - type: dropdown
+    id: task_type
+    attributes:
+      label: Task Type
+      description: What kind of work is this?
+      options:
+        - Bug Fix
+        - Feature Request
+        - Refactor
+        - Tests / Docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal / Problem Statement
+      description: What should change, and why? Include the observed vs expected behavior.
+      placeholder: |
+        The config loader ignores unknown keys, so typos pass silently.
+        It should raise a clear validation error instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Reproduction Steps or Acceptance Criteria
+      description: |
+        For bugs, give exact steps to reproduce. For features or refactors, list the
+        conditions that make the work complete.
+      placeholder: |
+        1. Run `python -m app --confing typo.yml`
+        2. Observe: no error is raised
+        3. Expected: a validation error names the unknown key
+    validations:
+      required: true
+
+  - type: textarea
+    id: relevant_areas
+    attributes:
+      label: Relevant Files or Areas
+      description: Optional. Files, modules, or directories the change likely touches.
+      placeholder: |
+        src/config/loader.py
+        tests/test_config_loader.py
+    validations:
+      required: false
+
+  - type: input
+    id: verification_command
+    attributes:
+      label: Verification Command
+      description: Optional. The command that proves the task is done.
+      placeholder: pytest -q
+    validations:
+      required: false

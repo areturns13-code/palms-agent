@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>@Palms-agent — Canvas</title>
+    <meta
+      name="description"
+      content="Palms-agent Canvas: hand a task to an AI software engineer that plans, edits, tests, and opens a draft pull request."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111111" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231a1a1a'/><text y='66' x='50' font-size='40' text-anchor='middle' fill='%23fff' font-family='monospace'>@P</text></svg>"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="drawer" id="drawer" aria-label="Workspace navigation">
+        <div class="drawer-top">
+          <button class="brand" type="button" data-action="home" aria-label="Palms-agent home">
+            <span class="brand-mark" aria-hidden="true">@P</span>
+            <span class="brand-name">@Palms-agent</span>
+          </button>
+          <button class="icon-btn drawer-close" type="button" id="drawer-close" aria-label="Hide sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <button class="search-trigger" type="button" id="open-palette">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="11" cy="11" r="6.2" />
+            <path d="m16 16 3.4 3.4" stroke-linecap="round" />
+          </svg>
+          <span>Search commands</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button class="new-chat" type="button" id="new-chat">
+          <span class="new-chat-icon" aria-hidden="true">+</span> New Chat
+        </button>
+
+        <nav class="drawer-nav" aria-label="Sections">
+          <button class="nav-row" type="button" data-action="customize">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M5 7h14M5 12h9M5 17h5" stroke-linecap="round" />
+              <circle cx="17.5" cy="12" r="1.8" />
+              <circle cx="12.5" cy="17" r="1.8" />
+            </svg>
+            <span>Customize</span>
+          </button>
+          <button class="nav-row" type="button" data-action="automate">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z" stroke-linejoin="round" />
+            </svg>
+            <span>Automate</span>
+          </button>
+        </nav>
+
+        <div class="conversations">
+          <div class="conversations-head">
+            <span class="section-label">Conversations</span>
+            <button class="icon-btn tiny" type="button" id="clear-conversations" aria-label="Clear conversations">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M6 7h12M9 7V5h6v2M8 7l.7 12h6.6L16 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+          <ul class="conversation-list" id="conversation-list"></ul>
+          <p class="conversation-empty" id="conversation-empty">No conversations yet.</p>
+        </div>
+
+        <div class="drawer-foot">
+          <div class="workspace-wrap">
+            <button class="workspace-btn" type="button" id="workspace-btn" aria-haspopup="menu" aria-expanded="false">
+              <span class="workspace-avatar" aria-hidden="true">P</span>
+              <span class="workspace-name">Personal Workspace</span>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="icon-btn" type="button" id="settings-btn" aria-label="Settings" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.87 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7.9 19.4l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.87-1.34l.06-.06A2 2 0 1 1 7.76 6.7l.06.06A1.7 1.7 0 0 0 9.7 3a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.87 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="scrim" id="scrim" hidden></div>
+
+      <main class="main">
+        <header class="main-bar">
+          <button class="icon-btn" type="button" id="menu-btn" aria-label="Show sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span class="main-title" id="main-title">New chat</span>
+          <div class="main-actions">
+            <span class="agent-state"><span class="state-dot" aria-hidden="true"></span> ready</span>
+            <a
+              class="icon-btn"
+              href="https://github.com/areturns13-code/palms-agent"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open the Palms-agent repository on GitHub"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path
+                  d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+                />
+              </svg>
+            </a>
+          </div>
+        </header>
+
+        <section class="stage" id="stage">
+          <div class="stage-inner">
+            <h1 class="stage-title">What do you want to work on?</h1>
+            <p class="stage-sub">
+              @Palms-agent reads the task, plans the change, runs your tests, and opens a draft pull request.
+            </p>
+
+            <div class="segmented" role="tablist" aria-label="Mode">
+              <button class="seg is-active" type="button" role="tab" aria-selected="true" data-mode="code">
+                <code>&lt;/&gt;</code> Code
+              </button>
+              <button class="seg" type="button" role="tab" aria-selected="false" data-mode="automate">
+                <span aria-hidden="true">⚡</span> Automate
+              </button>
+            </div>
+
+            <form class="composer" id="stage-composer" data-composer>
+              <textarea
+                class="composer-input"
+                id="stage-input"
+                rows="2"
+                placeholder="What do you want to build?"
+                aria-label="Task description"
+              ></textarea>
+              <div class="composer-bar">
+                <button class="icon-btn" type="button" data-action="attach" aria-label="Add context">+</button>
+                <button class="pill" type="button" id="model-pill" aria-haspopup="menu" aria-expanded="false">
+                  <span id="model-label">AP Default · High</span>
+                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button class="icon-btn" type="button" data-action="mic" aria-label="Dictate task">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </button>
+                <button class="send-btn" type="submit" aria-label="Send task" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            <div class="context-pills">
+              <button class="pill pill-context" type="button" id="repo-pill" aria-haspopup="menu" aria-expanded="false">
+                <span class="repo-glyph" aria-hidden="true">◉</span>
+                <span id="repo-label">areturns13-code/palms-agent</span>
+                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="pill pill-context" type="button" id="branch-pill" aria-haspopup="menu" aria-expanded="false">
+                <svg class="branch-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="7" cy="6" r="2.2" />
+                  <circle cx="7" cy="18" r="2.2" />
+                  <circle cx="17" cy="9" r="2.2" />
+                  <path d="M7 8.2v7.6M17 11.2c0 3-3 3.4-5.4 4.4" stroke-linecap="round" />
+                </svg>
+                <span id="branch-label">main</span>
+                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="recommend" id="recommend">
+              <div class="recommend-row">
+                <span class="recommend-icon" aria-hidden="true">✨</span>
+                <div class="recommend-body">
+                  <span class="recommend-title">Recommended automations</span>
+                  <div class="recommend-chips">
+                    <button
+                      class="chip"
+                      type="button"
+                      data-template="Triage new issues every morning: label them, find likely duplicates, and post a short triage note."
+                    >
+                      Daily issue triage
+                    </button>
+                    <button
+                      class="chip"
+                      type="button"
+                      data-template="Review every pull request labeled palms-agent: check correctness, tests, and secrets handling, then comment."
+                    >
+                      PR review on label
+                    </button>
+                    <button
+                      class="chip"
+                      type="button"
+                      data-template="Weekly dependency audit: upgrade patch releases, run the test suite, and open one draft PR per risky upgrade."
+                    >
+                      Weekly dependency audit
+                    </button>
+                  </div>
+                </div>
+                <button class="icon-btn tiny" type="button" id="recommend-close" aria-label="Dismiss recommendations">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="m7 7 10 10M17 7 7 17" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="thread" id="thread" hidden aria-live="polite">
+          <div class="thread-scroll" id="thread-scroll">
+            <div class="messages" id="messages"></div>
+          </div>
+          <div class="thread-composer">
+            <form class="composer" id="thread-form" data-composer>
+              <textarea
+                class="composer-input"
+                id="thread-input"
+                rows="1"
+                placeholder="Reply or follow up…"
+                aria-label="Follow-up message"
+              ></textarea>
+              <div class="composer-bar">
+                <button class="icon-btn" type="button" data-action="attach" aria-label="Add context">+</button>
+                <button class="pill" type="button" data-action="model-static">
+                  AP Default · High
+                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <span class="composer-spacer"></span>
+                <button class="send-btn" type="submit" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+            <p class="thread-note">
+              Replies here are a local preview. <strong>Run on GitHub</strong> hands the task to the real agent, which
+              works on a branch and opens a draft pull request.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="menu" id="menu-model" role="menu" hidden>
+      <button class="menu-item" type="button" role="menuitem" data-model="AP Default · High">
+        <span>AP Default · High</span><span class="menu-note">deepest reasoning</span>
+      </button>
+      <button class="menu-item" type="button" role="menuitem" data-model="AP Default · Medium">
+        <span>AP Default · Medium</span><span class="menu-note">balanced</span>
+      </button>
+      <button class="menu-item" type="button" role="menuitem" data-model="AP Default · Low">
+        <span>AP Default · Low</span><span class="menu-note">fastest</span>
+      </button>
+      <div class="menu-sep"></div>
+      <p class="menu-hint">Set the real model with the <code>LLM_MODEL</code> repository variable.</p>
+    </div>
+
+    <div class="menu" id="menu-repo" role="menu" hidden>
+      <button class="menu-item is-selected" type="button" role="menuitem" data-repo="areturns13-code/palms-agent">
+        <span>areturns13-code/palms-agent</span><span class="menu-note">default</span>
+      </button>
+      <div class="menu-sep"></div>
+      <a
+        class="menu-item"
+        role="menuitem"
+        href="https://github.com/areturns13-code/palms-agent"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Open on GitHub <span class="menu-note">↗</span></a
+      >
+    </div>
+
+    <div class="menu" id="menu-branch" role="menu" hidden>
+      <button class="menu-item is-selected" type="button" role="menuitem" data-branch="main">
+        <span>main</span><span class="menu-note">default</span>
+      </button>
+      <button class="menu-item" type="button" role="menuitem" data-branch="palms-agent/draft">
+        <span>palms-agent/draft</span><span class="menu-note">agent branch</span>
+      </button>
+      <div class="menu-sep"></div>
+      <p class="menu-hint">The agent always pushes to <code>palms-agent/run-&lt;id&gt;</code>.</p>
+    </div>
+
+    <div class="menu" id="menu-workspace" role="menu" hidden>
+      <button class="menu-item is-selected" type="button" role="menuitem" data-workspace="Personal Workspace">
+        <span>Personal Workspace</span><span class="menu-note">you</span>
+      </button>
+      <button class="menu-item" type="button" role="menuitem" data-workspace="areturns13-code">
+        <span>areturns13-code</span><span class="menu-note">org</span>
+      </button>
+      <div class="menu-sep"></div>
+      <a class="menu-item" role="menuitem" href="https://github.com/settings" target="_blank" rel="noopener noreferrer"
+        >Manage workspaces <span class="menu-note">↗</span></a
+      >
+    </div>
+
+    <div class="menu" id="menu-attach" role="menu" hidden>
+      <a
+        class="menu-item"
+        role="menuitem"
+        href="https://github.com/areturns13-code/palms-agent/issues/new/choose"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Attach an issue <span class="menu-note">↗</span></a
+      >
+      <a
+        class="menu-item"
+        role="menuitem"
+        href="https://github.com/areturns13-code/palms-agent/issues"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Browse open issues <span class="menu-note">↗</span></a
+      >
+      <div class="menu-sep"></div>
+      <button class="menu-item" type="button" role="menuitem" data-action="fill-template">Insert bug template</button>
+    </div>
+
+    <div class="palette" id="palette" hidden>
+      <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search commands">
+        <div class="palette-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="11" cy="11" r="6.2" />
+            <path d="m16 16 3.4 3.4" stroke-linecap="round" />
+          </svg>
+          <input id="palette-input" type="text" placeholder="Search commands…" aria-label="Search commands" />
+          <kbd>esc</kbd>
+        </div>
+        <ul class="palette-list" id="palette-list"></ul>
+      </div>
+    </div>
+
+    <div class="modal" id="settings-modal" hidden>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-head">
+          <h2 id="settings-title">Workspace settings</h2>
+          <button class="icon-btn tiny" type="button" id="settings-close" aria-label="Close settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 10 10M17 7 7 17" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <div>
+              <strong>Model credential</strong>
+              <p>Repository secret <code>LLM_API_KEY</code> authenticates every agent run.</p>
+            </div>
+            <a
+              class="ghost-btn"
+              href="https://github.com/areturns13-code/palms-agent/settings/secrets/actions"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Manage ↗</a
+            >
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Model</strong>
+              <p>Optional <code>LLM_MODEL</code> variable overrides the default model.</p>
+            </div>
+            <a
+              class="ghost-btn"
+              href="https://github.com/areturns13-code/palms-agent/settings/variables/actions"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Manage ↗</a
+            >
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Actions permissions</strong>
+              <p>Read/write workflow permissions and pull request creation must be enabled.</p>
+            </div>
+            <a
+              class="ghost-btn"
+              href="https://github.com/areturns13-code/palms-agent/settings/actions"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Open ↗</a
+            >
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Guardrails</strong>
+              <p>Draft PRs only, no pushes to <code>main</code>, no secrets in diffs.</p>
+            </div>
+            <a
+              class="ghost-btn"
+              href="https://github.com/areturns13-code/palms-agent/blob/main/prompts/system.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Read ↗</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
