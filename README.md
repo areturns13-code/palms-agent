@@ -161,6 +161,41 @@ $env:LLM_MODEL = "gpt-5.6"              # optional
 .\palms-agent.exe "Fix the failing test in tests/test_api.py"
 ```
 
+## Languages
+
+The agent has to verify whatever stack a repository uses, so it detects them
+instead of assuming Python:
+
+```console
+$ python scripts/stacks.py
+python  requirements.txt   python -m pytest -q
+html    docs/app.html      npx --yes html-validate '**/*.html'  (HTML has no test runner; this validates markup)
+
+$ python scripts/stacks.py examples/go --json
+[{"language": "go", "manifest": "go.mod", "verify": "go test ./...", "note": ""}]
+```
+
+`scripts/stacks.py` maps manifests to the command that actually proves the code
+works — `pytest` for Python, `npm test` for JavaScript, `go test ./...`,
+`cargo test`, `mvn test` or `javac` for Java, and markup validation for HTML.
+
+`examples/` carries one small, tested implementation of the branch-name
+`slugify` contract in each of the five languages, so the commands in that table
+are exercised rather than assumed:
+
+| Language | Path | Verify |
+| --- | --- | --- |
+| JavaScript | `examples/javascript` | `npm test` |
+| Go | `examples/go` | `go test ./...` |
+| Rust | `examples/rust` | `cargo test` |
+| Java | `examples/java` | `javac -d build Slug.java SlugTest.java && java -cp build SlugTest` |
+| HTML | `examples/html` | `python scripts/validate_html.py` |
+
+All five assert the same cases — `Fix the login bug!` → `fix-the-login-bug`,
+collapsed separators, an existing slug, empty input, and 40-character
+truncation — so a divergence in any language fails its own suite. The
+`Language examples` workflow runs every one of them on GitHub runners.
+
 ## Bots on this repository
 
 | Bot | What it does | Trigger |
