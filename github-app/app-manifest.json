@@ -1,0 +1,21 @@
+{
+  "name": "Palms-agent",
+  "description": "Runs @Palms-agent on labeled issues and @Palms-agent comments by dispatching the palms-agent workflow.",
+  "url": "https://github.com/areturns13-code/palms-agent",
+  "public": false,
+  "hook_attributes": {
+    "url": "https://example.com/webhook",
+    "active": true
+  },
+  "redirect_url": "https://example.com/callback",
+  "setup_url": "https://example.com/setup",
+  "setup_on_update": false,
+  "default_permissions": {
+    "actions": "write",
+    "contents": "read",
+    "issues": "read",
+    "metadata": "read",
+    "pull_requests": "read"
+  },
+  "default_events": ["issues", "issue_comment"]
+}

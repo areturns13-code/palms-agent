@@ -69,6 +69,29 @@ The workflow posts a short intro comment on the triggering thread the first time
 works on it, then runs the agent, and finally opens a draft pull request with the
 result.
 
+## GitHub App
+
+`github-app/` is a registerable GitHub App, not just a webhook script. It serves
+its own manifest flow at `/setup`, stores the resulting app id, private key, and
+webhook secret locally, and turns trigger events into workflow dispatches.
+
+| Event | Condition | Result |
+| --- | --- | --- |
+| `issues` | label `palms-agent` added | dispatch with the issue title and body |
+| `issue_comment` | comment mentions `@Palms-agent`, author is not a bot | dispatch with the issue body plus the comment |
+
+```bash
+pip install -r github-app/requirements.txt
+PALMS_PUBLIC_URL=https://your-host.example python github-app/server.py
+```
+
+Open `https://your-host.example/setup`, press **Create GitHub App**, install it
+on the repository, and the app is live. It asks for `actions: write` plus read
+access to contents, issues, and pull requests — it never writes code itself; the
+workflow does that on a `palms-agent/…` branch. See `github-app/README.md` for the
+full walkthrough and `github-app/test_server.py` for the 16 tests covering
+signature checks, event mapping, and HTTP routes.
+
 ## Web app (GitHub Pages)
 
 `docs/` is a zero-build, dark-mode Canvas UI that mirrors the
@@ -138,5 +161,7 @@ requirements.txt                       # SDK dependencies
 .github/workflows/palms-agent.yml      # triggers, runs the agent, opens draft PRs
 .github/ISSUE_TEMPLATE/agent-task.yml  # structured task request form
 .github/workflows/pages.yml            # GitHub Pages deploy for the web UI
-docs/                                  # dark-mode workspace UI (index.html, style.css, script.js)
+docs/                                  # dark-mode workspace UI (index.html, settings.html, script.js)
+docs/github-client.js                  # GitHub API client used by the canvas and settings page
+github-app/                            # registerable GitHub App (manifest flow + webhook server)
 ```
