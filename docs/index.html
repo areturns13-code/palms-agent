@@ -77,7 +77,7 @@
         <div class="drawer-foot">
           <div class="workspace-wrap">
             <button class="workspace-btn" type="button" id="workspace-btn" aria-haspopup="menu" aria-expanded="false">
-              <span class="workspace-avatar" aria-hidden="true">P</span>
+              <span class="workspace-dot" aria-hidden="true"></span>
               <span class="workspace-name">Personal Workspace</span>
               <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
@@ -129,15 +129,22 @@
           <div class="stage-inner">
             <h1 class="stage-title">What do you want to work on?</h1>
             <p class="stage-sub">
-              @Palms-agent reads the task, plans the change, runs your tests, and opens a draft pull request.
+              Investigate, implement, debug, test, review, or automate work across your codebase.
             </p>
 
             <div class="segmented" role="tablist" aria-label="Mode">
               <button class="seg is-active" type="button" role="tab" aria-selected="true" data-mode="code">
-                <code>&lt;/&gt;</code> Code
+                <svg class="seg-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 8-4 4 4 4M15 8l4 4-4 4" />
+                </svg>
+                Code
               </button>
               <button class="seg" type="button" role="tab" aria-selected="false" data-mode="automate">
-                <span aria-hidden="true">⚡</span> Automate
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="8.4" />
+                  <path d="M12 7.6V12l3 1.8" />
+                </svg>
+                Automate
               </button>
             </div>
 
@@ -151,7 +158,7 @@
               ></textarea>
               <div class="composer-bar">
                 <button class="icon-btn" type="button" data-action="attach" aria-label="Add context">+</button>
-                <button class="pill" type="button" id="model-pill" aria-haspopup="menu" aria-expanded="false">
+                <button class="pill model-pill" type="button" id="model-pill" aria-haspopup="menu" aria-expanded="false">
                   <span id="model-label">AP Default · High</span>
                   <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
@@ -163,6 +170,7 @@
                     <path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke-linecap="round" />
                   </svg>
                 </button>
+                <span class="composer-hint">Enter to send</span>
                 <button class="send-btn" type="submit" aria-label="Send task" disabled>
                   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1">
                     <path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
@@ -194,38 +202,49 @@
             </div>
 
             <div class="recommend" id="recommend">
-              <div class="recommend-row">
-                <span class="recommend-icon" aria-hidden="true">✨</span>
-                <div class="recommend-body">
-                  <span class="recommend-title">Recommended automations</span>
-                  <div class="recommend-chips">
-                    <button
-                      class="chip"
-                      type="button"
-                      data-template="Triage new issues every morning: label them, find likely duplicates, and post a short triage note."
-                    >
-                      Daily issue triage
-                    </button>
-                    <button
-                      class="chip"
-                      type="button"
-                      data-template="Review every pull request labeled palms-agent: check correctness, tests, and secrets handling, then comment."
-                    >
-                      PR review on label
-                    </button>
-                    <button
-                      class="chip"
-                      type="button"
-                      data-template="Weekly dependency audit: upgrade patch releases, run the test suite, and open one draft PR per risky upgrade."
-                    >
-                      Weekly dependency audit
-                    </button>
-                  </div>
-                </div>
+              <div class="recommend-head">
+                <span class="recommend-title">Recommended automations</span>
                 <button class="icon-btn tiny" type="button" id="recommend-close" aria-label="Dismiss recommendations">
                   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="m7 7 10 10M17 7 7 17" stroke-linecap="round" />
                   </svg>
+                </button>
+              </div>
+              <div class="recommend-chips">
+                <button
+                  class="chip"
+                  type="button"
+                  data-template="Triage new issues every morning: label them, find likely duplicates, and post a short triage note."
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 13.5 6.8 5.6A1.6 1.6 0 0 1 8.3 4.5h7.4a1.6 1.6 0 0 1 1.5 1.1l2.3 7.9" />
+                    <path d="M4.5 13.5h4l1.2 2.2h4.6l1.2-2.2h4v4.2a1.8 1.8 0 0 1-1.8 1.8H6.3a1.8 1.8 0 0 1-1.8-1.8z" />
+                  </svg>
+                  Daily issue triage
+                </button>
+                <button
+                  class="chip"
+                  type="button"
+                  data-template="Review every pull request labeled palms-agent: check correctness, tests, and secrets handling, then comment."
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="7" cy="6" r="2.1" />
+                    <circle cx="7" cy="18" r="2.1" />
+                    <circle cx="17" cy="8" r="2.1" />
+                    <path d="M7 8.1v7.8M14.9 8.1h-3.4a2.5 2.5 0 0 0-2.5 2.5v.6" />
+                  </svg>
+                  PR review on label
+                </button>
+                <button
+                  class="chip"
+                  type="button"
+                  data-template="Weekly dependency audit: upgrade patch releases, run the test suite, and open one draft PR per risky upgrade."
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 3.8 7 3.5v5.2c0 3.8-2.7 6.9-7 7.7-4.3-.8-7-3.9-7-7.7V7.3z" />
+                    <path d="m9.2 12.1 2 2 3.7-3.9" />
+                  </svg>
+                  Weekly dependency audit
                 </button>
               </div>
             </div>
@@ -247,7 +266,7 @@
               ></textarea>
               <div class="composer-bar">
                 <button class="icon-btn" type="button" data-action="attach" aria-label="Add context">+</button>
-                <button class="pill" type="button" data-action="model-static">
+                <button class="pill model-pill" type="button" data-action="model-static">
                   AP Default · High
                   <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
