@@ -30,3 +30,7 @@ conversations/
 .DS_Store
 .idea/
 .vscode/
+
+# GitHub App runtime state
+.palms-app.json
+github-app/.env
