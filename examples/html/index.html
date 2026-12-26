@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Palms-agent language examples</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+        max-width: 720px;
+        background: #0d1117;
+        color: #e6edf3;
+        font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.55;
+      }
+      h1 { font-size: 28px; margin-bottom: 4px; letter-spacing: -0.02em; }
+      p.lead { color: #8b949e; margin-top: 0; }
+      table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+      th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #21262d; }
+      th { color: #8b949e; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+      code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; color: #79c0ff; }
+      footer { margin-top: 28px; font-size: 13px; color: #8b949e; }
+      a { color: #58a6ff; }
+    </style>
+  </head>
+  <body>
+    <h1>Language examples</h1>
+    <p class="lead">
+      The same slugify contract, implemented five ways. Each one has a test that asserts the
+      identical cases, so a bug in any implementation shows up as a failing suite.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Language</th>
+          <th scope="col">File</th>
+          <th scope="col">Verify with</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>JavaScript</td>
+          <td><code>examples/javascript/slug.js</code></td>
+          <td><code>npm test</code></td>
+        </tr>
+        <tr>
+          <td>Go</td>
+          <td><code>examples/go/slug.go</code></td>
+          <td><code>go test ./...</code></td>
+        </tr>
+        <tr>
+          <td>Rust</td>
+          <td><code>examples/rust/src/lib.rs</code></td>
+          <td><code>cargo test</code></td>
+        </tr>
+        <tr>
+          <td>Java</td>
+          <td><code>examples/java/Slug.java</code></td>
+          <td><code>javac Slug.java SlugTest.java</code></td>
+        </tr>
+        <tr>
+          <td>HTML</td>
+          <td><code>examples/html/index.html</code></td>
+          <td><code>python scripts/validate_html.py</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer>
+      This page is validated by <code>scripts/validate_html.py</code>: balanced tags, a
+      language, a title, and no insecure URLs. See the
+      <a href="https://github.com/areturns13-code/palms-agent">repository</a>.
+    </footer>
+  </body>
+</html>
