@@ -244,7 +244,15 @@
 
     var html = '';
     if (message.intro) {
-      html += '<div class="intro-block">' + INTRO_LINES.map(escapeHtml).join('<br />') + '</div>';
+      html +=
+        '<div class="intro-block">' +
+        INTRO_LINES.map(function (line) {
+          return escapeHtml(line.replace(/^-\s*/, '')).replace(
+            /(https?:\/\/[^\s]+)/,
+            '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+          );
+        }).join('<br />') +
+        '</div>';
     }
     html += renderMarkdown(message.text);
     body.innerHTML = html;
