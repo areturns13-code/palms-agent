@@ -42,6 +42,17 @@ TASK="Add input validation to the config loader" python agent.py
 `agent.py` runs the agent inside a `LocalWorkspace` pointed at the repository root,
 so edits and commands happen in your checkout. Review `git status` before pushing.
 
+Verify the install before spending tokens. The self-check builds the LLM, agent,
+tools, workspace, and conversation without calling a model:
+
+```bash
+python agent.py --self-check
+python -m unittest discover -s tests -t . -v
+```
+
+`tests/test_agent_loop.py` runs the real SDK against a scripted local model, so it
+proves the tool loop works — the agent runs a terminal command, the file appears in
+the workspace, and the run report lists both — with no API key and no network.
 ## GitHub setup
 
 1. Add the model credential as a repository secret:
@@ -79,6 +90,16 @@ webhook secret locally, and turns trigger events into workflow dispatches.
 | --- | --- | --- |
 | `issues` | label `palms-agent` added | dispatch with the issue title and body |
 | `issue_comment` | comment mentions `@Palms-agent`, author is not a bot | dispatch with the issue body plus the comment |
+
+### Create it without a server
+
+Open <https://areturns13-code.github.io/palms-agent/app.html> and press
+**Create GitHub App**. The page runs GitHub's App Manifest flow from your browser:
+it posts the manifest, converts the returned code, and shows the app id, private
+key, and webhook secret once so you can store them. Install the app from the same
+page and it appears under the repository's **Settings → GitHub Apps**.
+
+### Run the webhook server
 
 ```bash
 pip install -r github-app/requirements.txt
@@ -163,5 +184,7 @@ requirements.txt                       # SDK dependencies
 .github/workflows/pages.yml            # GitHub Pages deploy for the web UI
 docs/                                  # dark-mode workspace UI (index.html, settings.html, script.js)
 docs/github-client.js                  # GitHub API client used by the canvas and settings page
+docs/app.html                          # one-tap GitHub App creation (manifest flow)
+tests/                                 # end-to-end agent loop test against a scripted model
 github-app/                            # registerable GitHub App (manifest flow + webhook server)
 ```

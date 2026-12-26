@@ -4,6 +4,7 @@
 Usage:
     python agent.py "your task"
     TASK="your task" python agent.py
+    python agent.py --self-check
 
 The same file powers the bundled Windows release (palms-agent.exe); prompts are
 read from PyInstaller's extraction directory when the executable is frozen.
@@ -145,6 +146,50 @@ def build_agent() -> Agent:
     )
 
 
+def self_check() -> int:
+    """Build the LLM, agent, workspace, and conversation without calling a model."""
+    if not os.getenv("LLM_API_KEY", "").strip():
+        os.environ["LLM_API_KEY"] = "self-check"
+        placeholder = True
+    else:
+        placeholder = False
+    try:
+        agent = build_agent()
+        workspace = LocalWorkspace(working_dir=str(workspace_root()))
+        conversation = Conversation(agent=agent, workspace=workspace, delete_on_close=False)
+        conversation.close()
+    finally:
+        if placeholder:
+            os.environ.pop("LLM_API_KEY", None)
+
+    print(f"openhands-sdk: {_sdk_version()}")
+    print(f"openhands-tools: {_tools_version()}")
+    print(f"model: {agent.llm.model}")
+    print("tools: " + ", ".join(tool.name for tool in agent.tools))
+    print(f"workspace: {workspace.working_dir}")
+    print(f"system prompt: {system_prompt_path()}")
+    print("self-check OK")
+    return 0
+
+
+def _sdk_version() -> str:
+    try:
+        from importlib.metadata import version
+
+        return version("openhands-sdk")
+    except Exception:  # noqa: BLE001 - version reporting must never fail a run
+        return "unknown"
+
+
+def _tools_version() -> str:
+    try:
+        from importlib.metadata import version
+
+        return version("openhands-tools")
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
 def _message_text(message: Any) -> str:
     parts = [
         text
@@ -267,6 +312,8 @@ def print_report(
 
 def main(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
+    if len(argv) > 1 and argv[1].strip() == "--self-check":
+        return self_check()
     task = resolve_task(argv)
 
     workspace = workspace_root()

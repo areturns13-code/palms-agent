@@ -1,2 +1,2 @@
-openhands-sdk
-openhands-tools
+openhands-sdk>=1.73,<2
+openhands-tools>=1.73,<2
