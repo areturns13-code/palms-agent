@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <a class="skip-link" href="#stage-input">Skip to the task box</a>
     <div class="app" id="app">
       <aside class="drawer" id="drawer" aria-label="Workspace navigation">
         <div class="drawer-top">
@@ -109,6 +110,13 @@
           <span class="main-title" id="main-title">New chat</span>
           <div class="main-actions">
             <a class="agent-state" id="github-state" href="settings.html#integrations" title="GitHub connection"><span class="state-dot" aria-hidden="true"></span> <span id="github-state-label">local preview</span></a>
+            <a class="icon-btn" href="settings.html" aria-label="Open settings" title="Settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 8.5h16M4 15.5h16" stroke-linecap="round" />
+                <circle cx="9.5" cy="8.5" r="2.3" fill="var(--bg, #0b0b0d)" />
+                <circle cx="14.5" cy="15.5" r="2.3" fill="var(--bg, #0b0b0d)" />
+              </svg>
+            </a>
             <a
               class="icon-btn"
               href="https://github.com/areturns13-code/palms-agent"
@@ -159,7 +167,7 @@
               <div class="composer-bar">
                 <button class="icon-btn" type="button" data-action="attach" aria-label="Add context">+</button>
                 <button class="pill model-pill" type="button" id="model-pill" aria-haspopup="menu" aria-expanded="false">
-                  <span id="model-label">AP Default · High</span>
+                  <span id="model-label">Default · thorough</span>
                   <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
@@ -200,6 +208,14 @@
                 </svg>
               </button>
             </div>
+
+            <p class="stage-flow">
+              <span>Branch</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span>Code + tests</span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span>Draft PR you review</span>
+            </p>
 
             <div class="recommend" id="recommend">
               <div class="recommend-head">
@@ -267,7 +283,7 @@
               <div class="composer-bar">
                 <button class="icon-btn" type="button" data-action="attach" aria-label="Add context">+</button>
                 <button class="pill model-pill" type="button" data-action="model-static">
-                  AP Default · High
+                  Default · thorough
                   <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
@@ -289,14 +305,14 @@
     </div>
 
     <div class="menu" id="menu-model" role="menu" hidden>
-      <button class="menu-item" type="button" role="menuitem" data-model="AP Default · High">
-        <span>AP Default · High</span><span class="menu-note">deepest reasoning</span>
+      <button class="menu-item" type="button" role="menuitem" data-model="Default · thorough">
+        <span>Default · thorough</span><span class="menu-note">deepest reasoning</span>
       </button>
-      <button class="menu-item" type="button" role="menuitem" data-model="AP Default · Medium">
-        <span>AP Default · Medium</span><span class="menu-note">balanced</span>
+      <button class="menu-item" type="button" role="menuitem" data-model="Default · standard">
+        <span>Default · standard</span><span class="menu-note">balanced</span>
       </button>
-      <button class="menu-item" type="button" role="menuitem" data-model="AP Default · Low">
-        <span>AP Default · Low</span><span class="menu-note">fastest</span>
+      <button class="menu-item" type="button" role="menuitem" data-model="Default · quick">
+        <span>Default · quick</span><span class="menu-note">fastest</span>
       </button>
       <div class="menu-sep"></div>
       <p class="menu-hint">Set the real model with the <code>LLM_MODEL</code> repository variable.</p>

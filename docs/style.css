@@ -2112,3 +2112,131 @@ body {
   color: #ff9d9d;
   background: rgba(248, 81, 73, 0.14);
 }
+
+/* ---------- Polish pass: mobile reach, touch targets, rhythm ---------- */
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -64px;
+  z-index: 200;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #1b1b20;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+  transition: top 0.16s ease;
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+}
+
+/* Connection state matters on every screen; only the label is hidden when narrow */
+.agent-state {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 4px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.icon-btn.tiny {
+  width: 30px;
+  height: 30px;
+}
+
+.agent-state #github-state-label {
+  max-width: 11ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .icon-btn,
+  .icon-btn.tiny {
+    width: 44px;
+    height: 44px;
+  }
+
+  .icon-btn svg,
+  .icon-btn.tiny svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pill-context,
+  .recommend .chip {
+    min-height: 40px;
+  }
+}
+
+.stage-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  color: var(--dim);
+}
+
+.stage-flow .flow-arrow {
+  color: #4a4a52;
+}
+
+@media (max-width: 599px) {
+  .stage {
+    padding: 14px 16px 28px;
+  }
+
+  .stage-inner {
+    margin-block: 0;
+  }
+
+  .stage-title {
+    font-size: 26px;
+  }
+
+  .stage-sub {
+    margin-top: 8px;
+    font-size: 13.5px;
+  }
+
+  .segmented {
+    margin-top: 16px;
+  }
+
+  .context-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .context-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill-context {
+    flex: none;
+  }
+
+  .stage-flow {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
