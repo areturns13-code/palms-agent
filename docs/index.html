@@ -83,7 +83,7 @@
                 <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
-            <button class="icon-btn" type="button" id="settings-btn" aria-label="Settings" aria-haspopup="dialog">
+            <a class="icon-btn" id="settings-btn" href="settings.html" aria-label="Settings">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
                 <circle cx="12" cy="12" r="3" />
                 <path
@@ -92,7 +92,7 @@
                   stroke-linejoin="round"
                 />
               </svg>
-            </button>
+            </a>
           </div>
         </div>
       </aside>
@@ -108,7 +108,7 @@
           </button>
           <span class="main-title" id="main-title">New chat</span>
           <div class="main-actions">
-            <span class="agent-state"><span class="state-dot" aria-hidden="true"></span> ready</span>
+            <a class="agent-state" id="github-state" href="settings.html#integrations" title="GitHub connection"><span class="state-dot" aria-hidden="true"></span> <span id="github-state-label">local preview</span></a>
             <a
               class="icon-btn"
               href="https://github.com/areturns13-code/palms-agent"
@@ -280,9 +280,8 @@
                 </button>
               </div>
             </form>
-            <p class="thread-note">
-              Replies here are a local preview. <strong>Run on GitHub</strong> hands the task to the real agent, which
-              works on a branch and opens a draft pull request.
+            <p class="thread-note" id="thread-note">
+              Local preview. <a href="settings.html#integrations">Connect GitHub</a> to dispatch the real workflow.
             </p>
           </div>
         </section>
@@ -377,75 +376,9 @@
       </div>
     </div>
 
-    <div class="modal" id="settings-modal" hidden>
-      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <div class="modal-head">
-          <h2 id="settings-title">Workspace settings</h2>
-          <button class="icon-btn tiny" type="button" id="settings-close" aria-label="Close settings">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="m7 7 10 10M17 7 7 17" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="setting-row">
-            <div>
-              <strong>Model credential</strong>
-              <p>Repository secret <code>LLM_API_KEY</code> authenticates every agent run.</p>
-            </div>
-            <a
-              class="ghost-btn"
-              href="https://github.com/areturns13-code/palms-agent/settings/secrets/actions"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Manage ↗</a
-            >
-          </div>
-          <div class="setting-row">
-            <div>
-              <strong>Model</strong>
-              <p>Optional <code>LLM_MODEL</code> variable overrides the default model.</p>
-            </div>
-            <a
-              class="ghost-btn"
-              href="https://github.com/areturns13-code/palms-agent/settings/variables/actions"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Manage ↗</a
-            >
-          </div>
-          <div class="setting-row">
-            <div>
-              <strong>Actions permissions</strong>
-              <p>Read/write workflow permissions and pull request creation must be enabled.</p>
-            </div>
-            <a
-              class="ghost-btn"
-              href="https://github.com/areturns13-code/palms-agent/settings/actions"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Open ↗</a
-            >
-          </div>
-          <div class="setting-row">
-            <div>
-              <strong>Guardrails</strong>
-              <p>Draft PRs only, no pushes to <code>main</code>, no secrets in diffs.</p>
-            </div>
-            <a
-              class="ghost-btn"
-              href="https://github.com/areturns13-code/palms-agent/blob/main/prompts/system.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Read ↗</a
-            >
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+    <script src="github-client.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
