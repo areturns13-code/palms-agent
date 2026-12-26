@@ -161,6 +161,24 @@ $env:LLM_MODEL = "gpt-5.6"              # optional
 .\palms-agent.exe "Fix the failing test in tests/test_api.py"
 ```
 
+## Bots on this repository
+
+| Bot | What it does | Trigger |
+| --- | --- | --- |
+| **@Palms-agent** | reads the issue or PR, writes code, runs tests, opens a draft PR | label `palms-agent`, or a comment containing `@Palms-agent`, or manual dispatch |
+| **Palms-agent Reviewer** | reads the PR diff and posts one review comment with material findings; never edits code | a non-draft PR opens, or the `review-this` label, or manual dispatch |
+| **Dependabot** | alerts, security updates, grouped dependency PRs | automatic |
+
+Both Palms-agent bots need one repository secret: `LLM_API_KEY`. Optional:
+`LLM_MODEL` as a repository *variable*.
+
+To have the reviewer look at a pull request again, add the `review-this` label or
+run **Actions → Palms-agent Reviewer → Run workflow** with the PR number.
+
+Third-party bots such as CodeRabbit, Copilot code review, or SonarCloud are
+installed from the GitHub Marketplace under your account — that authorization
+step has to be yours, not something an automation can do for you.
+
 ## Dependency security
 
 Dependabot alerts and security updates are enabled on the repository, and
