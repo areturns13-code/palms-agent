@@ -168,6 +168,8 @@ def self_check() -> int:
     print("tools: " + ", ".join(tool.name for tool in agent.tools))
     print(f"workspace: {workspace.working_dir}")
     print(f"system prompt: {system_prompt_path()}")
+    stacks = detected_stacks()
+    print("stacks: " + (", ".join(f"{language} ({verify})" for language, _, verify in stacks) or "none detected"))
     print("self-check OK")
     return 0
 
@@ -254,6 +256,18 @@ def changed_files() -> list[str]:
     return [line.rstrip() for line in result.stdout.splitlines() if line.strip()]
 
 
+def detected_stacks() -> list[tuple[str, str, str]]:
+    """Languages present in the workspace and the command that verifies each."""
+    try:
+        from scripts.stacks import detect
+    except ImportError:
+        return []
+    try:
+        return [(stack.language, stack.manifest, stack.verify) for stack in detect(workspace_root())]
+    except OSError:
+        return []
+
+
 def _section(title: str) -> None:
     print(f"\n{title}\n{'-' * len(title)}")
 
@@ -277,6 +291,14 @@ def print_report(
     commands: list[str] = summary["commands"]
     _section(f"Commands executed ({len(commands)})")
     print("\n".join(f"{i}. {cmd}" for i, cmd in enumerate(commands, 1)) if commands else "none")
+
+    stacks = detected_stacks()
+    _section(f"Detected stacks ({len(stacks)})")
+    if stacks:
+        for language, manifest, verify in stacks:
+            print(f"{language:<12} {manifest:<28} {verify}")
+    else:
+        print("no language stack detected")
 
     outcomes: list[tuple[str, int | None]] = summary["outcomes"]
     _section(f"Verification / test results ({len(outcomes)})")

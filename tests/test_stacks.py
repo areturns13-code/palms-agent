@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -89,6 +90,23 @@ class HtmlValidationTests(unittest.TestCase):
             )
             problems = validate(page)
             self.assertTrue(any("insecure URL" in problem for problem in problems), problems)
+
+
+class AgentWiringTests(unittest.TestCase):
+    def test_agent_reports_every_language_in_this_repository(self) -> None:
+        import agent
+
+        languages = {language for language, _, _ in agent.detected_stacks()}
+        self.assertTrue(
+            {"python", "javascript", "go", "rust", "java", "html"} <= languages,
+            languages,
+        )
+
+    def test_agent_survives_a_missing_detector(self) -> None:
+        import agent
+
+        with mock.patch.dict(sys.modules, {"scripts.stacks": None}):
+            self.assertEqual(agent.detected_stacks(), [])
 
 
 @unittest.skipUnless(shutil.which("npm"), "npm is not installed")
