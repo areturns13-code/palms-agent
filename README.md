@@ -161,6 +161,21 @@ $env:LLM_MODEL = "gpt-5.6"              # optional
 .\palms-agent.exe "Fix the failing test in tests/test_api.py"
 ```
 
+## Dependency security
+
+Dependabot alerts and security updates are enabled on the repository, and
+`.github/dependabot.yml` groups the noise:
+
+| Ecosystem | Paths | Security updates | Routine updates |
+| --- | --- | --- | --- |
+| `pip` | `/`, `/github-app` | one PR per week | minor + patch grouped weekly |
+| `github-actions` | `/` | one PR per week | minor + patch grouped weekly |
+
+Grouping uses `applies-to: security-updates`, so a vulnerable dependency gets a
+single dedicated PR rather than a pile of them. Tighten or loosen it in
+`.github/dependabot.yml`; the file is validated against
+<https://json.schemastore.org/dependabot-2.0.json>.
+
 ## Safety guardrails
 
 - Every change lands on a dedicated `palms-agent/...` branch; nothing is pushed to
