@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Settings — @Palms-agent</title>
+    <meta name="description" content="Palms-agent settings: language model profiles, provider connections, and workspace options." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111111" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231a1a1a'/><text y='66' x='50' font-size='40' text-anchor='middle' fill='%23fff' font-family='monospace'>@P</text></svg>"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body class="settings-body">
+    <div class="settings-shell">
+      <div class="settings-scrim" id="settings-scrim" hidden></div>
+
+      <aside class="settings-nav" id="settings-nav" aria-label="Settings sections">
+        <div class="settings-nav-head">
+          <span class="settings-nav-mark" aria-hidden="true">@P</span>
+          <span class="settings-nav-title">Account</span>
+          <a class="settings-nav-back" href="index.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m13 6-6 6 6 6" />
+            </svg>
+            <span>Back to App</span>
+          </a>
+          <button class="icon-btn settings-nav-close" type="button" id="settings-nav-close" aria-label="Close settings menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 10 10M17 7 7 17" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="settings-nav-list" id="settings-nav-list" aria-label="Settings"></nav>
+
+        <div class="settings-nav-foot">
+          <span class="settings-avatar" aria-hidden="true">A</span>
+          <span class="settings-nav-foot-text">
+            <span class="settings-nav-foot-name" id="account-name">areturns13-code</span>
+            <span class="settings-nav-foot-role">Account</span>
+          </span>
+        </div>
+      </aside>
+
+      <main class="settings-main">
+        <header class="settings-bar">
+          <button class="icon-btn settings-menu-btn" type="button" id="settings-menu-btn" aria-label="Open settings menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <h1 class="settings-bar-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.87 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7.9 19.4l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.87-1.34l.06-.06A2 2 0 1 1 7.76 6.7l.06.06A1.7 1.7 0 0 0 9.7 3a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.87 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z" />
+            </svg>
+            Settings
+          </h1>
+          <a class="settings-bar-link" href="index.html">Back to app</a>
+        </header>
+
+        <div class="settings-content" id="settings-content" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <div class="modal" id="profile-modal" hidden>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+        <div class="modal-head">
+          <h2 id="profile-modal-title">Add LLM profile</h2>
+          <button class="icon-btn tiny" type="button" data-close-modal aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 10 10M17 7 7 17" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <form class="modal-body settings-form" id="profile-form">
+          <label class="field">
+            <span class="field-label">Profile name</span>
+            <input class="field-input" id="profile-name" name="name" required maxlength="40" placeholder="Fast" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Model</span>
+            <input class="field-input" id="profile-model" name="model" required maxlength="80" placeholder="gpt-5.6" autocomplete="off" />
+          </label>
+          <p class="field-hint">
+            The workflow reads the default profile&rsquo;s model into the <code>LLM_MODEL</code> variable. Credentials stay in
+            the repository secret, never in this page.
+          </p>
+          <div class="settings-form-actions">
+            <button class="btn btn-ghost" type="button" data-close-modal>Cancel</button>
+            <button class="btn btn-primary" type="submit">Add profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="connection-modal" hidden>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="connection-modal-title">
+        <div class="modal-head">
+          <h2 id="connection-modal-title">Add provider connection</h2>
+          <button class="icon-btn tiny" type="button" data-close-modal aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 10 10M17 7 7 17" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <form class="modal-body settings-form" id="connection-form">
+          <label class="field">
+            <span class="field-label">Connection name</span>
+            <input class="field-input" id="connection-name" name="name" required maxlength="40" placeholder="Work gateway" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Provider</span>
+            <input class="field-input" id="connection-provider" name="provider" required maxlength="60" placeholder="openai" autocomplete="off" />
+          </label>
+          <p class="field-hint">
+            Only the label is stored. The key itself belongs in the <code>LLM_API_KEY</code> repository secret.
+          </p>
+          <div class="settings-form-actions">
+            <button class="btn btn-ghost" type="button" data-close-modal>Cancel</button>
+            <button class="btn btn-primary" type="submit">Add connection</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="settings-toast" id="settings-toast" role="status" hidden></div>
+
+    <script src="github-client.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>

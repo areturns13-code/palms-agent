@@ -74,8 +74,21 @@ result.
 `docs/` is a zero-build, dark-mode Canvas UI that mirrors the
 `app.all-hands.dev/canvas` layout: a collapsible drawer with saved conversations,
 a centered "What do you want to work on?" empty state, a rounded composer with
-repo and branch pills, and a chat thread whose **Run on GitHub** button opens a
-pre-filled `palms-agent` issue.
+repo and branch pills, and a settings page for LLM profiles and integrations.
+
+### Run the real agent from the canvas
+
+1. Open **Settings → Integrations** on the published site.
+2. Create a fine-grained token for this repository with **Actions**, **Contents**,
+   **Pull requests**, and **Issues** set to read and write.
+3. Paste the token, press **Connect GitHub**, and return to the canvas.
+
+Sending a task then dispatches `.github/workflows/palms-agent.yml` through the
+GitHub API, polls the run, shows queued → running → success or failure in the
+thread, and links the draft pull request it opens. The token stays in your
+browser (session storage unless you tick "keep it on this device") and is only
+sent to `api.github.com`. Without a token the canvas stays a local preview and
+falls back to a pre-filled `palms-agent` issue.
 
 ```bash
 python -m http.server 8000 --directory docs   # open http://localhost:8000

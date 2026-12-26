@@ -27,8 +27,12 @@
   var state = {
     conversations: [],
     activeId: null,
-    settings: Object.assign({}, DEFAULTS)
+    settings: Object.assign({}, DEFAULTS),
+    github: null,
+    runs: {}
   };
+
+  var gh = window.PalmsGitHub;
 
   var dom = {
     app: document.getElementById('app'),
@@ -59,9 +63,6 @@
     recommend: document.getElementById('recommend'),
     recommendClose: document.getElementById('recommend-close'),
     workspaceBtn: document.getElementById('workspace-btn'),
-    settingsBtn: document.getElementById('settings-btn'),
-    settingsModal: document.getElementById('settings-modal'),
-    settingsClose: document.getElementById('settings-close'),
     palette: document.getElementById('palette'),
     paletteInput: document.getElementById('palette-input'),
     paletteList: document.getElementById('palette-list'),
@@ -255,6 +256,9 @@
         '</div>';
     }
     html += renderMarkdown(message.text);
+    if (message.run) {
+      html += renderRunCard(message.run);
+    }
     body.innerHTML = html;
 
     if (message.role === 'agent') {
@@ -266,6 +270,10 @@
       run.className = 'run-btn';
       run.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg> Run on GitHub';
+      run.innerHTML = state.github
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg> Run @Palms-agent'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg> Open on GitHub';
+
       run.addEventListener('click', function () {
         handOffToGitHub();
       });
@@ -364,7 +372,7 @@
         text:
           'Got it — I added that to **' +
           subject +
-          '**.\n\nI will keep the change scoped to this thread, re-run the verification commands, and fold the result into the same draft pull request.',
+          '**.\n\nI will keep the change scoped to this thread, re-run the verification commands, and fold the result into the same draft pull request.\n\n(Local preview — connect GitHub to dispatch the real run.)',
         ts: Date.now()
       };
     }
@@ -389,7 +397,7 @@
         plan +
         '\n\n```bash\n' +
         commands.join('\n') +
-        '\n```\n\nI push to a `palms-agent/…` branch and open a **draft pull request** — never to `main`. Press **Run on GitHub** to start the real run.',
+        '\n```\n\nI push to a `palms-agent/…` branch and open a **draft pull request** — never to `main`. Connect GitHub under Settings → Integrations and press **Run @Palms-agent** to start the real workflow.\n\n(This plan is a local preview; nothing has run yet.)',
       ts: Date.now()
     };
   }
@@ -439,6 +447,15 @@
     openThread();
     showTyping();
 
+    if (state.github) {
+      window.setTimeout(function () {
+        removeTyping();
+        runTask(text);
+        renderConversations();
+      }, 320);
+      return;
+    }
+
     window.setTimeout(function () {
       removeTyping();
       conversation.messages.push(replyFor(conversation, text));
@@ -462,6 +479,11 @@
     var task = users.length ? users[0].text : '';
     if (!task) {
       showToast('Start a conversation first, then run it on GitHub.');
+      return;
+    }
+
+    if (state.github) {
+      runTask(task);
       return;
     }
 
@@ -507,6 +529,260 @@
     link.click();
     link.remove();
     showToast('Opened a pre-filled palms-agent issue on GitHub.');
+  }
+
+  function startDictation(button) {
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      showToast('Dictation needs Chrome, Edge, or Safari.');
+      return;
+    }
+    var form = button.closest('form');
+    var input = form && form.querySelector('.composer-input');
+    if (!input) {
+      return;
+    }
+    var recognition = new Recognition();
+    recognition.lang = navigator.language || 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    var base = input.value.trim();
+
+    button.classList.add('is-listening');
+    recognition.onresult = function (event) {
+      var text = '';
+      for (var i = event.resultIndex; i < event.results.length; i += 1) {
+        text += event.results[i][0].transcript;
+      }
+      input.value = (base ? base + ' ' : '') + text.trim();
+      autosize(input);
+      updateSendState(form);
+    };
+    recognition.onerror = function () {
+      button.classList.remove('is-listening');
+      showToast('Dictation stopped.');
+    };
+    recognition.onend = function () {
+      button.classList.remove('is-listening');
+    };
+    recognition.start();
+    showToast('Listening…');
+  }
+
+  /* ---------- Real runs on GitHub ---------- */
+
+  function renderRunCard(run) {
+    var state_ = run.conclusion || run.status || 'dispatching';
+    var labels = {
+      dispatching: 'dispatching',
+      queued: 'queued',
+      in_progress: 'running',
+      requested: 'queued',
+      waiting: 'waiting',
+      completed: run.conclusion || 'done',
+      success: 'success',
+      failure: 'failed',
+      cancelled: 'cancelled'
+    };
+    var label = labels[state_] || state_;
+    var title = run.number ? 'Run #' + run.number : 'Palms-agent run';
+    var links = '';
+    if (run.url) {
+      links += '<a href="' + run.url + '" target="_blank" rel="noopener noreferrer">View run ↗</a>';
+    }
+    if (run.prUrl) {
+      links += '<a href="' + run.prUrl + '" target="_blank" rel="noopener noreferrer">Draft PR ↗</a>';
+    }
+    return (
+      '<div class="run-card" data-state="' + escapeHtml(state_) + '">' +
+      '<div class="run-head"><span class="run-dot" aria-hidden="true"></span>' +
+      '<span class="run-title">' + escapeHtml(title) + '</span>' +
+      '<span class="run-state">' + escapeHtml(label) + '</span></div>' +
+      (run.branch ? '<p class="run-sub">' + escapeHtml(run.branch) + '</p>' : '') +
+      (run.error ? '<p class="run-error">' + escapeHtml(run.error) + '</p>' : '') +
+      (links ? '<div class="run-links">' + links + '</div>' : '') +
+      '</div>'
+    );
+  }
+
+  function runMessage(message) {
+    persist();
+    if (message.conversationId && message.conversationId !== state.activeId) {
+      renderConversations();
+      return;
+    }
+    renderMessages();
+    syncGithubState();
+  }
+
+  function failRun(message, error) {
+    message.run.status = 'completed';
+    message.run.conclusion = 'failure';
+    message.run.error = (error && error.message) || 'GitHub rejected the request.';
+    message.text = 'I could not start the run.';
+    runMessage(message);
+  }
+
+  function watchRun(message, runId) {
+    var repo = state.settings.repo;
+    var polls = 0;
+    state.runs[message.id] = window.setInterval(function () {
+      polls += 1;
+      gh.run(repo, runId)
+        .then(function (data) {
+          message.run.id = data.id;
+          message.run.number = data.run_number;
+          message.run.status = data.status;
+          message.run.conclusion = data.conclusion;
+          message.run.url = data.html_url;
+          message.run.branch = 'branch palms-agent/run-' + data.id;
+          if (data.status === 'completed') {
+            window.clearInterval(state.runs[message.id]);
+            delete state.runs[message.id];
+            finishRun(message, runId);
+          }
+          runMessage(message);
+        })
+        .catch(function (error) {
+          window.clearInterval(state.runs[message.id]);
+          delete state.runs[message.id];
+          failRun(message, error);
+        });
+      if (polls > 120) {
+        window.clearInterval(state.runs[message.id]);
+        delete state.runs[message.id];
+        message.run.error = 'Still running. Open the run on GitHub for the latest state.';
+        runMessage(message);
+      }
+    }, 6000);
+  }
+
+  function finishRun(message, runId) {
+    var repo = state.settings.repo;
+    gh.pullsForBranch(repo, 'palms-agent/run-' + runId)
+      .then(function (pulls) {
+        if (pulls.length) {
+          message.run.prUrl = pulls[0].html_url;
+          message.run.prNumber = pulls[0].number;
+        }
+        return gh.jobs(repo, runId);
+      })
+      .then(function (jobs) {
+        var failed = jobs.filter(function (job) {
+          return job.conclusion === 'failure';
+        });
+        if (message.run.conclusion === 'success') {
+          message.text = message.run.prUrl
+            ? 'Run finished and opened a **draft pull request**. Review it, then mark it ready when you are happy.'
+            : 'Run finished without file changes, so there is no pull request to open.';
+        } else if (message.run.conclusion === 'cancelled') {
+          message.text = 'The run was cancelled before it finished.';
+        } else {
+          message.text =
+            'The run failed' +
+            (failed.length ? ' in **' + failed[0].name + '**' : '') +
+            '. Open the run for the full log and fix the first error it reports.';
+        }
+        runMessage(message);
+      })
+      .catch(function () {
+        runMessage(message);
+      });
+  }
+
+  function pollForRun(message, sinceIso, attempt) {
+    gh.recentRuns(state.settings.repo, sinceIso)
+      .then(function (runs) {
+        if (runs.length) {
+          var run = runs[0];
+          message.run.id = run.id;
+          message.run.number = run.run_number;
+          message.run.status = run.status;
+          message.run.conclusion = run.conclusion;
+          message.run.url = run.html_url;
+          message.run.branch = 'branch palms-agent/run-' + run.id;
+          message.text = 'Dispatched to **' + state.settings.repo + '**. GitHub is queuing the job.';
+          runMessage(message);
+          watchRun(message, run.id);
+          return;
+        }
+        if (attempt >= 15) {
+          message.run.error = 'No run appeared. Check that the workflow is enabled on ' + state.settings.branch + '.';
+          message.run.status = 'completed';
+          message.run.conclusion = 'failure';
+          runMessage(message);
+          return;
+        }
+        window.setTimeout(function () {
+          pollForRun(message, sinceIso, attempt + 1);
+        }, 4000);
+      })
+      .catch(function (error) {
+        failRun(message, error);
+      });
+  }
+
+  function runTask(task) {
+    var conversation = activeConversation();
+    if (!conversation) {
+      showToast('Start a conversation first.');
+      return;
+    }
+    if (!state.github) {
+      handOffToGitHub();
+      return;
+    }
+    var message = {
+      id: 'run-' + Date.now(),
+      role: 'agent',
+      text: 'Dispatching this to the real agent on **' + state.settings.repo + '**…',
+      ts: Date.now(),
+      run: { status: 'dispatching' }
+    };
+    conversation.messages.push(message);
+    runMessage(message);
+    var sinceIso = new Date().toISOString();
+    gh.dispatch(state.settings.repo, state.settings.branch, task)
+      .catch(function (error) {
+        if (error && error.status === 404) {
+          error.message = 'Workflow not found. Enable Actions and make sure palms-agent.yml is on ' + state.settings.branch + '.';
+        }
+        if (error && error.status === 403) {
+          error.message = 'Token lacks Actions write access for ' + state.settings.repo + '.';
+        }
+        failRun(message, error);
+        throw error;
+      })
+      .then(function () {
+        pollForRun(message, sinceIso, 0);
+      })
+      .catch(function () {
+        /* handled in failRun */
+      });
+  }
+
+  function syncGithubState() {
+    var label = document.getElementById('github-state-label');
+    var chip = document.getElementById('github-state');
+    if (!label || !chip) {
+      return;
+    }
+    var note = document.getElementById('thread-note');
+    if (state.github) {
+      label.textContent = '@' + state.github.login;
+      chip.classList.add('is-connected');
+      chip.title = 'Connected to ' + state.settings.repo;
+      if (note) {
+        note.textContent = 'Connected to ' + state.settings.repo + '. Sending dispatches the real workflow and reports its status.';
+      }
+    } else {
+      label.textContent = 'local preview';
+      chip.classList.remove('is-connected');
+      chip.title = 'Connect GitHub to run the real agent';
+      if (note) {
+        note.innerHTML = 'Local preview. <a href="settings.html#integrations">Connect GitHub</a> to dispatch the real workflow.';
+      }
+    }
   }
 
   /* ---------- Menus ---------- */
@@ -606,7 +882,7 @@
       { label: 'Switch to Automate mode', hint: 'scheduled work', run: function () { setMode('automate'); openStage(); } },
       { label: 'Insert bug template', hint: 'scaffold a report', run: fillBugTemplate },
       { label: 'Toggle sidebar', hint: 'more room', run: toggleDrawer },
-      { label: 'Open workspace settings', hint: 'secrets and permissions', run: openSettings },
+      { label: 'Open settings', hint: 'profiles and connections', run: openSettings },
       { label: 'Clear conversations', hint: 'wipe local history', run: clearConversations },
       {
         label: 'Open repository',
@@ -735,12 +1011,7 @@
   }
 
   function openSettings() {
-    dom.settingsModal.hidden = false;
-    dom.settingsClose.focus();
-  }
-
-  function closeSettings() {
-    dom.settingsModal.hidden = true;
+    window.location.href = 'settings.html';
   }
 
   function clearConversations() {
@@ -765,6 +1036,9 @@
     var stored = read(STORE.settings, {});
     state.settings = Object.assign({}, DEFAULTS, stored || {});
     var settings = state.settings;
+
+    state.github = gh ? gh.load() : null;
+    syncGithubState();
 
     dom.modelLabel.textContent = settings.model;
     dom.repoLabel.textContent = settings.repo;
@@ -830,14 +1104,6 @@
     });
     dom.openPalette.addEventListener('click', openPalette);
     dom.clearConversations.addEventListener('click', clearConversations);
-    dom.settingsBtn.addEventListener('click', openSettings);
-    dom.settingsClose.addEventListener('click', closeSettings);
-    dom.settingsModal.addEventListener('click', function (event) {
-      if (event.target === dom.settingsModal) {
-        closeSettings();
-      }
-    });
-
     dom.recommendClose.addEventListener('click', function () {
       dom.recommend.hidden = true;
       state.settings.recommendDismissed = true;
@@ -877,9 +1143,9 @@
           event.stopPropagation();
           toggleMenu(menus['menu-attach'], button);
         } else if (action === 'mic') {
-          showToast('Voice input is not available in this preview.');
+          startDictation(button);
         } else if (action === 'model-static') {
-          showToast('Model is configured per workspace via LLM_MODEL.');
+          window.location.href = 'settings.html#language-model';
         } else if (action === 'fill-template') {
           closeMenus();
           fillBugTemplate();
@@ -977,8 +1243,6 @@
       } else if (event.key === 'Escape') {
         if (!dom.palette.hidden) {
           closePalette();
-        } else if (!dom.settingsModal.hidden) {
-          closeSettings();
         } else {
           closeMenus();
           closeDrawer();

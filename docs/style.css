@@ -1983,3 +1983,132 @@ body {
 .thread-composer {
   position: static;
 }
+
+/* Live run status from GitHub Actions */
+
+.agent-state {
+  text-decoration: none;
+}
+
+.agent-state:hover {
+  color: var(--text);
+}
+
+.agent-state.is-connected .state-dot {
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.16);
+}
+
+.run-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.run-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.run-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #8b8b95;
+}
+
+.run-card[data-state="queued"] .run-dot,
+.run-card[data-state="waiting"] .run-dot,
+.run-card[data-state="requested"] .run-dot,
+.run-card[data-state="in_progress"] .run-dot,
+.run-card[data-state="dispatching"] .run-dot {
+  background: #e3b341;
+  animation: run-pulse 1.6s ease-in-out infinite;
+}
+
+.run-card[data-state="success"] .run-dot {
+  background: var(--green);
+}
+
+.run-card[data-state="failure"] .run-dot {
+  background: #f85149;
+}
+
+@keyframes run-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.run-title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.run-state {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.run-sub {
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.run-error {
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #ff9d9d;
+}
+
+.run-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 9px;
+  font-size: 12.5px;
+}
+
+.run-links a {
+  color: #a8aff5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run-card .run-dot {
+    animation: none;
+  }
+}
+
+.thread-note a {
+  color: #a8aff5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.run-card[data-state="success"] .run-state {
+  color: #7ee787;
+}
+
+.run-card[data-state="failure"] .run-state {
+  color: #ff9d9d;
+}
+
+.icon-btn.is-listening {
+  color: #ff9d9d;
+  background: rgba(248, 81, 73, 0.14);
+}
